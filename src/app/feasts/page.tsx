@@ -10,6 +10,7 @@ import { Header } from '@/components/Header';
 import { FoodItemList } from '@/components/FoodItemList';
 import { ClaimModal } from '@/components/ClaimModal';
 import { AddSurplusForm } from '@/components/AddSurplusForm';
+import { RestaurantDashboard } from '@/components/RestaurantDashboard';
 import { Button } from '@/components/ui/button';
 import { Loader2, MapPin, Filter, X } from 'lucide-react';
 import {
@@ -95,7 +96,6 @@ function FeastsPage() {
         latitude: restaurantCoords.latitude,
         longitude: restaurantCoords.longitude,
       },
-      dietaryTags: [],
     }));
     setFoodItems((prev) => [...newFoodItems, ...prev]);
     setIsAddSurplusOpen(false);
@@ -106,17 +106,15 @@ function FeastsPage() {
   };
   
   const handleFilterChange = useCallback((tag: DietaryTag) => {
-    return (checked: boolean | 'indeterminate') => {
-      setActiveFilters(prev => {
-        const newFilters = new Set(prev);
-        if (checked) {
-          newFilters.add(tag);
-        } else {
-          newFilters.delete(tag);
-        }
-        return newFilters;
-      });
-    }
+    setActiveFilters(prev => {
+      const newFilters = new Set(prev);
+      if (newFilters.has(tag)) {
+        newFilters.delete(tag);
+      } else {
+        newFilters.add(tag);
+      }
+      return newFilters;
+    });
   }, []);
 
   const filteredItems = useMemo(() => {
@@ -191,6 +189,8 @@ function FeastsPage() {
           )}
         </div>
 
+        {userType === 'restaurant' && <RestaurantDashboard />}
+
         {userType === 'finder' && (
           <Card className="mb-8">
             <CardHeader>
@@ -201,7 +201,7 @@ function FeastsPage() {
                 <div key={tag.id} className="flex items-center space-x-2">
                   <Checkbox 
                     id={tag.id} 
-                    onCheckedChange={handleFilterChange(tag.id)}
+                    onCheckedChange={() => handleFilterChange(tag.id)}
                     checked={activeFilters.has(tag.id)}
                   />
                   <Label htmlFor={tag.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">

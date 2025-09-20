@@ -19,9 +19,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Utensils, Clock, Package } from 'lucide-react';
+import { Loader2, Utensils, Clock, Package, Tag, Leaf, WheatOff, NutOff, Vegan } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Separator } from './ui/separator';
+import { Badge } from './ui/badge';
+import type { DietaryTag } from '@/lib/data';
+
 
 const formSchema = z.object({
   text: z
@@ -31,6 +34,22 @@ const formSchema = z.object({
 
 type AddSurplusFormProps = {
   onAddItems: (items: ExtractFoodDataOutput) => void;
+};
+
+const tagIcons: Record<DietaryTag, React.ReactNode> = {
+  'vegan': <Vegan className="h-3 w-3" />,
+  'vegetarian': <Leaf className="h-3 w-3" />,
+  'gluten-free': <WheatOff className="h-3 w-3" />,
+  'nut-free': <NutOff className="h-3 w-3" />,
+  'halal': <span className="text-xs font-bold">H</span>,
+};
+
+const tagLabels: Record<DietaryTag, string> = {
+  'vegan': 'Vegan',
+  'vegetarian': 'Vegetarian',
+  'gluten-free': 'Gluten-Free',
+  'nut-free': 'Nut-Free',
+  'halal': 'Halal',
 };
 
 export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
@@ -88,7 +107,7 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
                   <FormLabel>Surplus Food Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., We have 5 margarita pizzas left, pickup by 8pm. Also 3 portions of our special lasagna, available until 7pm."
+                      placeholder="e.g., We have 5 margarita pizzas (vegetarian), pickup by 8pm. Also 3 portions of our special lasagna (raw ingredient), available until 7pm."
                       className="min-h-[150px] resize-y"
                       {...field}
                     />
@@ -112,10 +131,16 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
             <CardContent className="space-y-4">
               {extractedData.map((item, index) => (
                 <div key={index} className="space-y-3">
-                  <p className="font-semibold flex items-center gap-2">
-                    <Utensils className="h-4 w-4 text-muted-foreground" />
-                    {item.dishName}
-                  </p>
+                    <div className="flex justify-between items-start">
+                        <p className="font-semibold flex items-center gap-2">
+                            <Utensils className="h-4 w-4 text-muted-foreground" />
+                            {item.dishName}
+                        </p>
+                        <Badge variant={item.category === 'Ready Meal' ? 'default' : 'secondary'} className="capitalize">
+                            {item.category}
+                        </Badge>
+                    </div>
+
                   <div className="text-sm text-muted-foreground grid grid-cols-2 gap-2 pl-6">
                     <p className="flex items-center gap-2">
                       <Package className="h-4 w-4" />
@@ -126,6 +151,19 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
                       {item.pickupDeadline}
                     </p>
                   </div>
+                  {item.dietaryTags && item.dietaryTags.length > 0 && (
+                     <div className="text-sm text-muted-foreground flex items-start gap-2 pl-6">
+                        <Tag className="h-4 w-4 mt-0.5" />
+                        <div className="flex flex-wrap gap-2">
+                            {item.dietaryTags.map(tag => (
+                            <Badge key={tag} variant="outline" className="flex items-center gap-1.5 font-normal">
+                                {tagIcons[tag]}
+                                <span>{tagLabels[tag]}</span>
+                            </Badge>
+                            ))}
+                        </div>
+                    </div>
+                  )}
                   {index < extractedData.length - 1 && <Separator className="mt-4"/>}
                 </div>
               ))}

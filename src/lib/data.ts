@@ -1,4 +1,5 @@
 export type DietaryTag = 'vegan' | 'vegetarian' | 'gluten-free' | 'nut-free' | 'halal';
+export type ItemCategory = 'Ready Meal' | 'Raw Ingredient';
 
 export type FoodItem = {
   id: string;
@@ -12,6 +13,7 @@ export type FoodItem = {
     longitude: number;
   };
   dietaryTags?: DietaryTag[];
+  category: ItemCategory;
 };
 
 export const initialFoodItems: FoodItem[] = [
@@ -27,6 +29,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.2437,
     },
     dietaryTags: ['vegetarian'],
+    category: 'Ready Meal',
   },
   {
     id: '2',
@@ -40,6 +43,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.245,
     },
     dietaryTags: ['halal'],
+    category: 'Ready Meal',
   },
   {
     id: '3',
@@ -53,6 +57,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.25,
     },
      dietaryTags: ['nut-free'],
+     category: 'Ready Meal',
   },
   {
     id: '4',
@@ -66,6 +71,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.248,
     },
     dietaryTags: ['vegetarian'],
+    category: 'Ready Meal',
   },
   {
     id: '5',
@@ -79,6 +85,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.24,
     },
     dietaryTags: ['vegan', 'vegetarian'],
+    category: 'Ready Meal',
   },
   {
     id: '6',
@@ -92,6 +99,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.242,
     },
     dietaryTags: ['gluten-free', 'vegetarian'],
+    category: 'Ready Meal',
   },
   {
     id: '7',
@@ -105,6 +113,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.241,
     },
     dietaryTags: ['vegan', 'vegetarian', 'halal'],
+    category: 'Ready Meal',
   },
   {
     id: '8',
@@ -118,6 +127,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.246,
     },
     dietaryTags: ['gluten-free'],
+    category: 'Ready Meal',
   },
   {
     id: '9',
@@ -131,6 +141,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.249,
     },
     dietaryTags: [],
+    category: 'Ready Meal',
   },
   {
     id: '10',
@@ -144,6 +155,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.248,
     },
     dietaryTags: ['vegetarian'],
+    category: 'Ready Meal',
   },
   {
     id: '11',
@@ -157,6 +169,7 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.24,
     },
     dietaryTags: ['vegan', 'vegetarian', 'gluten-free'],
+    category: 'Ready Meal',
   },
   {
     id: '12',
@@ -170,5 +183,6 @@ export const initialFoodItems: FoodItem[] = [
       longitude: -118.239,
     },
     dietaryTags: ['vegetarian', 'gluten-free'],
+    category: 'Ready Meal',
   },
 ];

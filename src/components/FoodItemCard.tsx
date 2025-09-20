@@ -32,10 +32,17 @@ export function FoodItemCard({ item, onClaim }: FoodItemCardProps) {
   return (
     <Card className="flex flex-col overflow-hidden transition-all hover:shadow-lg h-full">
       <CardHeader>
-        <CardTitle className="font-headline">{item.dishName}</CardTitle>
-        <div className="text-sm text-muted-foreground flex items-center pt-1">
-          <MapPin className="h-4 w-4 mr-1.5" />
-          {item.restaurant.name}
+        <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="font-headline">{item.dishName}</CardTitle>
+              <div className="text-sm text-muted-foreground flex items-center pt-1">
+                <MapPin className="h-4 w-4 mr-1.5" />
+                {item.restaurant.name}
+              </div>
+            </div>
+             <Badge variant={item.category === 'Ready Meal' ? 'default' : 'secondary'} className="capitalize shrink-0">
+                {item.category}
+            </Badge>
         </div>
       </CardHeader>
       <CardContent className="flex-grow space-y-4">
@@ -52,7 +59,7 @@ export function FoodItemCard({ item, onClaim }: FoodItemCardProps) {
          {item.dietaryTags && item.dietaryTags.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {item.dietaryTags.map(tag => (
-              <Badge key={tag} variant="secondary" className="flex items-center gap-1.5">
+              <Badge key={tag} variant="outline" className="flex items-center gap-1.5 font-normal">
                 {tagIcons[tag]}
                 <span>{tagLabels[tag]}</span>
               </Badge>
