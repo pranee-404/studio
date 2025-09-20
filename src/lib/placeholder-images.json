@@ -4,13 +4,13 @@
     {
       "id": "pizza",
       "description": "A delicious margherita pizza.",
-      "imageUrl": "https://picsum.photos/seed/pizza/600/400",
+      "imageUrl": "https://picsum.photos/seed/margheritapizza/600/400",
       "imageHint": "margherita pizza"
     },
     {
       "id": "burrito",
       "description": "A packed burrito bowl.",
-      "imageUrl": "https://picsum.photos/seed/burrito/600/400",
+      "imageUrl": "https://picsum.photos/seed/burritobowl/600/400",
       "imageHint": "burrito bowl"
     },
     {
