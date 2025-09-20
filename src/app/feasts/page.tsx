@@ -74,6 +74,10 @@ function FeastsPage() {
   };
 
   const filteredItems = useMemo(() => {
+    if (userType === 'restaurant') {
+      return foodItems.filter(item => item.restaurant.name === 'My Restaurant');
+    }
+
     if (!coordinates) {
       return foodItems;
     }
@@ -85,7 +89,23 @@ function FeastsPage() {
       });
       return distance <= SEARCH_RADIUS_KM;
     });
-  }, [foodItems, coordinates]);
+  }, [foodItems, coordinates, userType]);
+  
+  const pageConfig = {
+    finder: {
+      title: 'Available Now',
+      description: coordinates
+        ? `Showing feasts within ${SEARCH_RADIUS_KM}km of your location.`
+        : 'Delicious surplus food waiting for you.',
+    },
+    restaurant: {
+      title: 'Your Surplus Listings',
+      description: 'Manage the surplus food items you have listed.',
+    }
+  }
+  
+  const { title, description } = pageConfig[userType as keyof typeof pageConfig];
+
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -97,25 +117,25 @@ function FeastsPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div>
             <h2 className="text-3xl font-bold tracking-tight font-headline">
-              Available Now
+              {title}
             </h2>
             <p className="text-muted-foreground">
-              {coordinates
-                ? `Showing feasts within ${SEARCH_RADIUS_KM}km of your location.`
-                : 'Delicious surplus food waiting for you.'}
+              {description}
             </p>
           </div>
-          <Button onClick={getLocation} disabled={loading} size="lg">
-            {loading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <MapPin className="mr-2 h-4 w-4" />
-            )}
-            {coordinates ? 'Refresh Location' : 'Find Food Near Me'}
-          </Button>
+          {userType === 'finder' && (
+            <Button onClick={getLocation} disabled={loading} size="lg">
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <MapPin className="mr-2 h-4 w-4" />
+              )}
+              {coordinates ? 'Refresh Location' : 'Find Food Near Me'}
+            </Button>
+          )}
         </div>
 
-        {error && (
+        {error && userType === 'finder' && (
           <p className="text-center text-destructive mb-4">
             Error getting location: {error.message}. Please enable location services.
           </p>
