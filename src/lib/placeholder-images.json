@@ -4,31 +4,31 @@
     {
       "id": "pizza",
       "description": "A delicious margherita pizza.",
-      "imageUrl": "https://picsum.photos/seed/1/600/400",
-      "imageHint": "pizza"
+      "imageUrl": "https://picsum.photos/seed/pizza/600/400",
+      "imageHint": "margherita pizza"
     },
     {
       "id": "burrito",
       "description": "A packed burrito bowl.",
-      "imageUrl": "https://picsum.photos/seed/2/600/400",
+      "imageUrl": "https://picsum.photos/seed/burrito/600/400",
       "imageHint": "burrito bowl"
     },
     {
       "id": "pad-thai",
       "description": "A plate of Pad Thai.",
-      "imageUrl": "https://picsum.photos/seed/3/600/400",
+      "imageUrl": "https://picsum.photos/seed/padthai/600/400",
       "imageHint": "pad thai"
     },
     {
       "id": "croissants",
       "description": "Freshly baked croissants.",
-      "imageUrl": "https://picsum.photos/seed/4/600/400",
-      "imageHint": "croissants"
+      "imageUrl": "https://picsum.photos/seed/croissants/600/400",
+      "imageHint": "fresh croissants"
     },
     {
       "id": "vegan-burger",
       "description": "A tasty vegan burger.",
-      "imageUrl": "https://picsum.photos/seed/5/600/400",
+      "imageUrl": "https://picsum.photos/seed/veganburger/600/400",
       "imageHint": "vegan burger"
     }
   ]
