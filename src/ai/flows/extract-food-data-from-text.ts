@@ -20,7 +20,6 @@ const ExtractFoodDataOutputSchema = z.array(
     dishName: z.string().describe('The name of the dish.'),
     quantity: z.number().describe('The quantity of the dish available.'),
     pickupDeadline: z.string().describe('The deadline for picking up the dish (e.g., "6:00 PM today", "tomorrow at noon").'),
-    dietaryTags: z.array(z.enum(['vegan', 'vegetarian', 'gluten-free', 'nut-free', 'halal'])).optional().describe('Any applicable dietary tags from the list: vegan, vegetarian, gluten-free, nut-free, halal.'),
   })
 ).describe('An array of food items extracted from the text.');
 export type ExtractFoodDataOutput = z.infer<typeof ExtractFoodDataOutputSchema>;
@@ -39,8 +38,7 @@ const extractFoodDataPrompt = ai.definePrompt({
   {{{text}}}
 
   Extract the dish name, quantity, and pickup deadline for each food item.  The pickup deadline should be the exact text provided by the restaurant.
-  Also extract any relevant dietary tags. The only allowed tags are: 'vegan', 'vegetarian', 'gluten-free', 'nut-free', 'halal'.
-
+  
   Return the data as a JSON array of objects.
   If a quantity is not specified, assume it is 1.
 `,

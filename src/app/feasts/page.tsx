@@ -95,7 +95,7 @@ function FeastsPage() {
         latitude: restaurantCoords.latitude,
         longitude: restaurantCoords.longitude,
       },
-      dietaryTags: item.dietaryTags || [],
+      dietaryTags: [],
     }));
     setFoodItems((prev) => [...newFoodItems, ...prev]);
     setIsAddSurplusOpen(false);
@@ -105,16 +105,18 @@ function FeastsPage() {
     });
   };
   
-  const handleFilterChange = (tag: DietaryTag) => (checked: boolean | 'indeterminate') => {
-    setActiveFilters(prev => {
-      const newFilters = new Set(prev);
-      if (checked) {
-        newFilters.add(tag);
-      } else {
-        newFilters.delete(tag);
-      }
-      return newFilters;
-    });
+  const handleFilterChange = (tag: DietaryTag) => {
+    return (checked: boolean | 'indeterminate') => {
+      setActiveFilters(prev => {
+        const newFilters = new Set(prev);
+        if (checked) {
+          newFilters.add(tag);
+        } else {
+          newFilters.delete(tag);
+        }
+        return newFilters;
+      });
+    }
   };
 
   const filteredItems = useMemo(() => {
