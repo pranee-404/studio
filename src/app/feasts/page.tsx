@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, Suspense, useEffect } from 'react';
+import { useState, useMemo, Suspense, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { initialFoodItems, type FoodItem, type DietaryTag } from '@/lib/data';
 import { haversineDistance } from '@/lib/geolocation';
@@ -105,7 +105,7 @@ function FeastsPage() {
     });
   };
   
-  const handleFilterChange = (tag: DietaryTag) => {
+  const handleFilterChange = useCallback((tag: DietaryTag) => {
     return (checked: boolean | 'indeterminate') => {
       setActiveFilters(prev => {
         const newFilters = new Set(prev);
@@ -117,7 +117,7 @@ function FeastsPage() {
         return newFilters;
       });
     }
-  };
+  }, []);
 
   const filteredItems = useMemo(() => {
     let items = foodItems;
