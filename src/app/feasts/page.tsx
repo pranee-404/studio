@@ -10,6 +10,7 @@ import { Header } from '@/components/Header';
 import { FoodItemList } from '@/components/FoodItemList';
 import { ClaimModal } from '@/components/ClaimModal';
 import { AddSurplusForm } from '@/components/AddSurplusForm';
+import { ScanClaimModal } from '@/components/ScanClaimModal';
 import { RestaurantDashboard } from '@/components/RestaurantDashboard';
 import { Button } from '@/components/ui/button';
 import { Loader2, MapPin, Filter, X } from 'lucide-react';
@@ -49,6 +50,9 @@ function FeastsPage() {
   const { coordinates, loading, error, getLocation } = useGeolocation();
   const [claimedItem, setClaimedItem] = useState<FoodItem | null>(null);
   const [isAddSurplusOpen, setIsAddSurplusOpen] = useState(false);
+  const [isScanClaimOpen, setIsScanClaimOpen] = useState(false);
+  const [claimedItemIds, setClaimedItemIds] = useState<Set<string>>(new Set());
+
   const { toast } = useToast();
   const [activeFilters, setActiveFilters] = useState<Set<DietaryTag>>(new Set());
 
@@ -75,6 +79,10 @@ function FeastsPage() {
           : item
       )
     );
+    // For the purpose of the prototype, we add a claim ID to our "database"
+    const newClaimId = Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+    setClaimedItemIds(prev => new Set(prev).add(newClaimId));
+    
     setClaimedItem(itemToClaim);
   };
 
@@ -105,7 +113,7 @@ function FeastsPage() {
     });
   };
   
-  const handleFilterChange = useCallback((tag: DietaryTag) => {
+  const handleFilterChange = (tag: DietaryTag) => {
     setActiveFilters(prev => {
       const newFilters = new Set(prev);
       if (newFilters.has(tag)) {
@@ -115,7 +123,15 @@ function FeastsPage() {
       }
       return newFilters;
     });
-  }, []);
+  };
+
+  const handleVerifyClaim = (claimId: string): boolean => {
+    // This is a mock verification. In a real app, you'd check a database.
+    // For this prototype, we don't have a direct link between a claimId
+    // and a food item, so we just check if the claimId was generated.
+    // A real implementation would also remove the claim from the database here.
+    return claimedItemIds.has(claimId);
+  };
 
   const filteredItems = useMemo(() => {
     let items = foodItems;
@@ -164,6 +180,7 @@ function FeastsPage() {
       <Header
         showAddSurplus={userType === 'restaurant'}
         onAddSurplus={() => setIsAddSurplusOpen(true)}
+        onScanClaim={() => setIsScanClaimOpen(true)}
       />
       <main className="flex-grow container mx-auto px-4 md:px-6 py-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -232,6 +249,12 @@ function FeastsPage() {
         item={claimedItem}
         isOpen={!!claimedItem}
         onOpenChange={(isOpen) => !isOpen && setClaimedItem(null)}
+      />
+      
+      <ScanClaimModal 
+        isOpen={isScanClaimOpen}
+        onOpenChange={setIsScanClaimOpen}
+        onVerifyClaim={handleVerifyClaim}
       />
 
       <Dialog open={isAddSurplusOpen} onOpenChange={setIsAddSurplusOpen}>

@@ -23,7 +23,9 @@ export function ClaimModal({ item, isOpen, onOpenChange }: ClaimModalProps) {
 
   useEffect(() => {
     if (item && isOpen) {
-      setClaimId(Date.now().toString(36) + Math.random().toString(36).substring(2));
+      // Generate a more unique ID
+      const uniqueId = Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+      setClaimId(uniqueId);
     } else {
       setClaimId(null);
     }
@@ -35,6 +37,7 @@ export function ClaimModal({ item, isOpen, onOpenChange }: ClaimModalProps) {
     claimId: claimId,
     dishName: item.dishName,
     restaurant: item.restaurant.name,
+    itemId: item.id,
   }) : '';
 
   return (
