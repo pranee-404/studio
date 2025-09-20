@@ -30,6 +30,48 @@
       "description": "A tasty vegan burger.",
       "imageUrl": "https://picsum.photos/seed/burger/600/400",
       "imageHint": "vegan burger"
+    },
+    {
+      "id": "brownie",
+      "description": "A chocolate brownie.",
+      "imageUrl": "https://picsum.photos/seed/brownie/600/400",
+      "imageHint": "chocolate brownie"
+    },
+    {
+      "id": "falafel-wrap",
+      "description": "A falafel wrap.",
+      "imageUrl": "https://picsum.photos/seed/falafel/600/400",
+      "imageHint": "falafel wrap"
+    },
+    {
+      "id": "salmon-salad",
+      "description": "A salmon salad.",
+      "imageUrl": "https://picsum.photos/seed/salmon/600/400",
+      "imageHint": "salmon salad"
+    },
+    {
+      "id": "pho",
+      "description": "A bowl of beef pho.",
+      "imageUrl": "https://picsum.photos/seed/pho/600/400",
+      "imageHint": "beef pho"
+    },
+    {
+      "id": "almond-croissant",
+      "description": "An almond croissant.",
+      "imageUrl": "https://picsum.photos/seed/almond-croissant/600/400",
+      "imageHint": "almond croissant"
+    },
+    {
+      "id": "lentil-soup",
+      "description": "A bowl of lentil soup.",
+      "imageUrl": "https://picsum.photos/seed/lentil-soup/600/400",
+      "imageHint": "lentil soup"
+    },
+    {
+      "id": "paneer-tikka",
+      "description": "Paneer tikka masala.",
+      "imageUrl": "https://picsum.photos/seed/paneer-tikka/600/400",
+      "imageHint": "paneer tikka"
     }
   ]
 }
