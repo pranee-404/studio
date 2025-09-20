@@ -1,140 +1,142 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { initialFoodItems, type FoodItem } from '@/lib/data';
-import { haversineDistance } from '@/lib/geolocation';
-import { useGeolocation } from '@/hooks/use-geolocation';
-
-import { Header } from '@/components/Header';
-import { FoodItemList } from '@/components/FoodItemList';
-import { ClaimModal } from '@/components/ClaimModal';
-import { AddSurplusForm } from '@/components/AddSurplusForm';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Button } from '@/components/ui/button';
-import { Loader2, MapPin } from 'lucide-react';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { useToast } from '@/hooks/use-toast';
-import type { ExtractFoodDataOutput } from '@/ai/flows/extract-food-data-from-text';
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { UtensilsCrossed } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
-const SEARCH_RADIUS_KM = 2;
+const formSchema = z.object({
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
+  userType: z.enum(['finder', 'restaurant'], {
+    required_error: 'Please select an option.',
+  }),
+});
 
-export default function Home() {
-  const [foodItems, setFoodItems] = useState<FoodItem[]>(initialFoodItems);
-  const { coordinates, loading, error, getLocation } = useGeolocation();
-  const [claimedItem, setClaimedItem] = useState<FoodItem | null>(null);
-  const [isAddSurplusOpen, setIsAddSurplusOpen] = useState(false);
-  const { toast } = useToast();
+export default function LoginPage() {
+  const router = useRouter();
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+    },
+  });
 
-  const handleClaim = (itemToClaim: FoodItem) => {
-    const itemInState = foodItems.find(item => item.id === itemToClaim.id);
-    if (!itemInState || itemInState.quantity === 0) {
-      toast({
-        variant: "destructive",
-        title: "Already Claimed",
-        description: "Sorry, this item has already been claimed by someone else.",
-      });
-      return;
-    }
-    setFoodItems((prevItems) =>
-      prevItems.map((item) =>
-        item.id === itemToClaim.id
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-    );
-    setClaimedItem(itemToClaim);
-  };
-
-  const handleAddSurplus = (newItems: ExtractFoodDataOutput) => {
-    const newFoodItems: FoodItem[] = newItems.map((item, index) => ({
-      ...item,
-      id: `new-${Date.now()}-${index}`,
-      imageId: 'vegan-burger',
-      restaurant: {
-        name: 'My Restaurant',
-        latitude: coordinates?.latitude ?? 34.0522,
-        longitude: coordinates?.longitude ?? -118.2437,
-      },
-    }));
-    setFoodItems((prev) => [...newFoodItems, ...prev]);
-    setIsAddSurplusOpen(false);
-    toast({
-      title: 'Success!',
-      description: `${newItems.length} new item(s) have been added to the list.`,
-    });
-  };
-
-  const filteredItems = useMemo(() => {
-    if (!coordinates) {
-      return foodItems;
-    }
-    return foodItems.filter((item) => {
-      if (!item.restaurant.latitude || !item.restaurant.longitude) return false;
-      const distance = haversineDistance(coordinates, {
-        latitude: item.restaurant.latitude,
-        longitude: item.restaurant.longitude,
-      });
-      return distance <= SEARCH_RADIUS_KM;
-    });
-  }, [foodItems, coordinates]);
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    // For this prototype, we'll just navigate and pass the user type
+    // In a real app, you'd handle authentication here
+    router.push(`/feasts?userType=${values.userType}`);
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header onAddSurplus={() => setIsAddSurplusOpen(true)} />
-      <main className="flex-grow container mx-auto px-4 md:px-6 py-8">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight font-headline">
-              Available Now
-            </h2>
-            <p className="text-muted-foreground">
-              {coordinates
-                ? `Showing feasts within ${SEARCH_RADIUS_KM}km of your location.`
-                : 'Delicious surplus food waiting for you.'}
-            </p>
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <div className="flex justify-center items-center gap-3 mb-2">
+            <UtensilsCrossed className="h-8 w-8 text-primary" />
+            <h1 className="text-3xl font-bold tracking-tight font-headline">
+              Flash Feasts
+            </h1>
           </div>
-          <Button onClick={getLocation} disabled={loading} size="lg">
-            {loading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <MapPin className="mr-2 h-4 w-4" />
-            )}
-            {coordinates ? 'Refresh Location' : 'Find Food Near Me'}
-          </Button>
-        </div>
-
-        {error && (
-          <p className="text-center text-destructive mb-4">
-            Error getting location: {error.message}. Please enable location services.
-          </p>
-        )}
-
-        <FoodItemList items={filteredItems} onClaim={handleClaim} />
-      </main>
-
-      <ClaimModal
-        item={claimedItem}
-        isOpen={!!claimedItem}
-        onOpenChange={(isOpen) => !isOpen && setClaimedItem(null)}
-      />
-
-      <Dialog open={isAddSurplusOpen} onOpenChange={setIsAddSurplusOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Surplus Food</DialogTitle>
-            <DialogDescription>
-              Paste in the text from your restaurant to automatically parse and
-              list your surplus items.
-            </DialogDescription>
-          </DialogHeader>
-          <AddSurplusForm onAddItems={handleAddSurplus} />
-        </DialogContent>
-      </Dialog>
+          <CardTitle>Welcome!</CardTitle>
+          <CardDescription>
+            Log in or create an account to get started.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="John Doe" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        placeholder="john@example.com"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="userType"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>How will you use Flash Feasts?</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex flex-col space-y-1"
+                      >
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="finder" />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            I'm a Feast Finder (I want to find food)
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="restaurant" />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            I'm a Restaurant (I have surplus food)
+                          </FormLabel>
+                        </FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full">
+                Continue
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
