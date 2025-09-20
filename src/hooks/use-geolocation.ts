@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import type { Coordinates } from '@/lib/geolocation';
 
 type GeolocationState = {
@@ -16,7 +16,7 @@ export function useGeolocation() {
     error: null,
   });
 
-  const getLocation = () => {
+  const getLocation = useCallback(() => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
       setState((s) => ({
         ...s,
@@ -46,7 +46,7 @@ export function useGeolocation() {
         });
       }
     );
-  };
+  }, []);
 
   return { ...state, getLocation };
 }
