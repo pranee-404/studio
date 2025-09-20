@@ -19,9 +19,11 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Utensils, Clock, Package } from 'lucide-react';
+import { Loader2, Utensils, Clock, Package, Vegan, Leaf, WheatOff, NutOff } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Separator } from './ui/separator';
+import { Badge } from './ui/badge';
+import type { DietaryTag } from '@/lib/data';
 
 const formSchema = z.object({
   text: z
@@ -31,6 +33,14 @@ const formSchema = z.object({
 
 type AddSurplusFormProps = {
   onAddItems: (items: ExtractFoodDataOutput) => void;
+};
+
+const tagInfo: Record<DietaryTag, { icon: React.ReactNode; label: string }> = {
+  'vegan': { icon: <Vegan className="h-3 w-3" />, label: 'Vegan' },
+  'vegetarian': { icon: <Leaf className="h-3 w-3" />, label: 'Vegetarian' },
+  'gluten-free': { icon: <WheatOff className="h-3 w-3" />, label: 'Gluten-Free' },
+  'nut-free': { icon: <NutOff className="h-3 w-3" />, label: 'Nut-Free' },
+  'halal': { icon: <span className="text-xs font-bold">H</span>, label: 'Halal' },
 };
 
 export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
@@ -88,7 +98,7 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
                   <FormLabel>Surplus Food Description</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., We have 5 margarita pizzas left, pickup by 8pm. Also 3 portions of lasagna, available until 7pm."
+                      placeholder="e.g., We have 5 margarita pizzas (vegetarian) left, pickup by 8pm. Also 3 portions of our special lasagna (contains nuts), available until 7pm."
                       className="min-h-[150px] resize-y"
                       {...field}
                     />
@@ -111,7 +121,7 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
             </CardHeader>
             <CardContent className="space-y-4">
               {extractedData.map((item, index) => (
-                <div key={index} className="space-y-2">
+                <div key={index} className="space-y-3">
                   <p className="font-semibold flex items-center gap-2">
                     <Utensils className="h-4 w-4 text-muted-foreground" />
                     {item.dishName}
@@ -126,6 +136,16 @@ export function AddSurplusForm({ onAddItems }: AddSurplusFormProps) {
                       {item.pickupDeadline}
                     </p>
                   </div>
+                   {item.dietaryTags && item.dietaryTags.length > 0 && (
+                    <div className="pl-6 flex flex-wrap gap-2">
+                        {item.dietaryTags.map(tag => (
+                          <Badge key={tag} variant="secondary" className="flex items-center gap-1.5">
+                             {tagInfo[tag].icon}
+                             <span>{tagInfo[tag].label}</span>
+                          </Badge>
+                        ))}
+                    </div>
+                  )}
                   {index < extractedData.length - 1 && <Separator className="mt-4"/>}
                 </div>
               ))}

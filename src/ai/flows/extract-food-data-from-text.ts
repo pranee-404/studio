@@ -36,7 +36,7 @@ const extractFoodDataPrompt = ai.definePrompt({
   prompt: `You are a helpful assistant that extracts structured data about leftover food items from restaurant descriptions.
 
   Given the following text:
-  {{text}}
+  {{{text}}}
 
   Extract the dish name, quantity, and pickup deadline for each food item.  The pickup deadline should be the exact text provided by the restaurant.
   Also extract any relevant dietary tags. The only allowed tags are: 'vegan', 'vegetarian', 'gluten-free', 'nut-free', 'halal'.

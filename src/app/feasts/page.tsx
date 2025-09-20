@@ -55,7 +55,7 @@ function FeastsPage() {
     if (userType === 'finder') {
       getLocation();
     }
-  }, [userType]);
+  }, [userType, getLocation]);
 
   const handleClaim = (itemToClaim: FoodItem) => {
     const itemInState = foodItems.find(item => item.id === itemToClaim.id);
@@ -78,17 +78,24 @@ function FeastsPage() {
   };
 
   const handleAddSurplus = (newItems: ExtractFoodDataOutput) => {
+    const restaurantCoords = {
+        latitude: 34.0522,
+        longitude: -118.2437,
+    };
+    if (coordinates) {
+        restaurantCoords.latitude = coordinates.latitude;
+        restaurantCoords.longitude = coordinates.longitude;
+    }
     const newFoodItems: FoodItem[] = newItems.map((item, index) => ({
       ...item,
       id: `new-${Date.now()}-${index}`,
-      imageId: 'vegan-burger',
+      imageId: 'vegan-burger', // default image for now
       restaurant: {
         name: 'My Restaurant',
-        latitude: coordinates?.latitude ?? 34.0522,
-        longitude: coordinates?.longitude ?? -118.2437,
+        latitude: restaurantCoords.latitude,
+        longitude: restaurantCoords.longitude,
       },
-      // For now, new items don't have tags. This could be a future feature.
-      dietaryTags: [], 
+      dietaryTags: item.dietaryTags || [],
     }));
     setFoodItems((prev) => [...newFoodItems, ...prev]);
     setIsAddSurplusOpen(false);
