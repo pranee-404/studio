@@ -105,7 +105,7 @@ function FeastsPage() {
     });
   };
   
-  const handleFilterChange = (tag: DietaryTag) => (checked: boolean) => {
+  const handleFilterChange = (tag: DietaryTag) => (checked: boolean | 'indeterminate') => {
     setActiveFilters(prev => {
       const newFilters = new Set(prev);
       if (checked) {
