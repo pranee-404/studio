@@ -2,13 +2,31 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Clock, Package, MapPin } from 'lucide-react';
-import type { FoodItem } from '@/lib/data';
+import { Badge } from '@/components/ui/badge';
+import { Clock, Package, MapPin, Leaf, WheatOff, NutOff, Vegan } from 'lucide-react';
+import type { FoodItem, DietaryTag } from '@/lib/data';
 
 type FoodItemCardProps = {
   item: FoodItem;
   onClaim: (item: FoodItem) => void;
 };
+
+const tagIcons: Record<DietaryTag, React.ReactNode> = {
+  'vegan': <Vegan className="h-3 w-3" />,
+  'vegetarian': <Leaf className="h-3 w-3" />,
+  'gluten-free': <WheatOff className="h-3 w-3" />,
+  'nut-free': <NutOff className="h-3 w-3" />,
+  'halal': <span className="text-xs font-bold">H</span>,
+};
+
+const tagLabels: Record<DietaryTag, string> = {
+  'vegan': 'Vegan',
+  'vegetarian': 'Vegetarian',
+  'gluten-free': 'Gluten-Free',
+  'nut-free': 'Nut-Free',
+  'halal': 'Halal',
+};
+
 
 export function FoodItemCard({ item, onClaim }: FoodItemCardProps) {
   return (
@@ -20,7 +38,7 @@ export function FoodItemCard({ item, onClaim }: FoodItemCardProps) {
           {item.restaurant.name}
         </div>
       </CardHeader>
-      <CardContent className="flex-grow space-y-2">
+      <CardContent className="flex-grow space-y-4">
         <div className="flex items-center text-sm">
           <Package className="h-4 w-4 mr-2 text-muted-foreground" />
           <span>
@@ -31,6 +49,16 @@ export function FoodItemCard({ item, onClaim }: FoodItemCardProps) {
           <Clock className="h-4 w-4 mr-2" />
           <span>Pickup by: {item.pickupDeadline}</span>
         </div>
+         {item.dietaryTags && item.dietaryTags.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {item.dietaryTags.map(tag => (
+              <Badge key={tag} variant="secondary" className="flex items-center gap-1.5">
+                {tagIcons[tag]}
+                <span>{tagLabels[tag]}</span>
+              </Badge>
+            ))}
+          </div>
+        )}
       </CardContent>
       <CardFooter>
         <Button

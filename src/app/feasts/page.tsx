@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, Suspense, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { initialFoodItems, type FoodItem } from '@/lib/data';
+import { initialFoodItems, type FoodItem, type DietaryTag } from '@/lib/data';
 import { haversineDistance } from '@/lib/geolocation';
 import { useGeolocation } from '@/hooks/use-geolocation';
 
@@ -11,7 +11,7 @@ import { FoodItemList } from '@/components/FoodItemList';
 import { ClaimModal } from '@/components/ClaimModal';
 import { AddSurplusForm } from '@/components/AddSurplusForm';
 import { Button } from '@/components/ui/button';
-import { Loader2, MapPin } from 'lucide-react';
+import { Loader2, MapPin, Filter, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -19,10 +19,26 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import type { ExtractFoodDataOutput } from '@/ai/flows/extract-food-data-from-text';
 
 const SEARCH_RADIUS_KM = 2;
+
+const dietaryTags: { id: DietaryTag; label: string }[] = [
+    { id: 'vegan', label: 'Vegan' },
+    { id: 'vegetarian', label: 'Vegetarian' },
+    { id: 'gluten-free', label: 'Gluten-Free' },
+    { id: 'nut-free', label: 'Nut-Free' },
+    { id: 'halal', label: 'Halal' },
+];
 
 function FeastsPage() {
   const searchParams = useSearchParams();
@@ -33,6 +49,13 @@ function FeastsPage() {
   const [claimedItem, setClaimedItem] = useState<FoodItem | null>(null);
   const [isAddSurplusOpen, setIsAddSurplusOpen] = useState(false);
   const { toast } = useToast();
+  const [activeFilters, setActiveFilters] = useState<Set<DietaryTag>>(new Set());
+
+  useEffect(() => {
+    if (userType === 'finder') {
+      getLocation();
+    }
+  }, [userType]);
 
   const handleClaim = (itemToClaim: FoodItem) => {
     const itemInState = foodItems.find(item => item.id === itemToClaim.id);
@@ -64,6 +87,8 @@ function FeastsPage() {
         latitude: coordinates?.latitude ?? 34.0522,
         longitude: coordinates?.longitude ?? -118.2437,
       },
+      // For now, new items don't have tags. This could be a future feature.
+      dietaryTags: [], 
     }));
     setFoodItems((prev) => [...newFoodItems, ...prev]);
     setIsAddSurplusOpen(false);
@@ -72,31 +97,52 @@ function FeastsPage() {
       description: `${newItems.length} new item(s) have been added to the list.`,
     });
   };
+  
+  const handleFilterChange = (tag: DietaryTag, checked: boolean) => {
+    setActiveFilters(prev => {
+      const newFilters = new Set(prev);
+      if (checked) {
+        newFilters.add(tag);
+      } else {
+        newFilters.delete(tag);
+      }
+      return newFilters;
+    });
+  };
 
   const filteredItems = useMemo(() => {
+    let items = foodItems;
+
     if (userType === 'restaurant') {
-      return foodItems.filter(item => item.restaurant.name === 'My Restaurant');
+      return items.filter(item => item.restaurant.name === 'My Restaurant');
     }
 
-    if (!coordinates) {
-      return foodItems;
-    }
-    return foodItems.filter((item) => {
-      if (!item.restaurant.latitude || !item.restaurant.longitude) return false;
-      const distance = haversineDistance(coordinates, {
-        latitude: item.restaurant.latitude,
-        longitude: item.restaurant.longitude,
+    if (coordinates) {
+      items = items.filter((item) => {
+        if (!item.restaurant.latitude || !item.restaurant.longitude) return false;
+        const distance = haversineDistance(coordinates, {
+          latitude: item.restaurant.latitude,
+          longitude: item.restaurant.longitude,
+        });
+        return distance <= SEARCH_RADIUS_KM;
       });
-      return distance <= SEARCH_RADIUS_KM;
-    });
-  }, [foodItems, coordinates, userType]);
+    }
+
+    if (activeFilters.size > 0) {
+      items = items.filter(item => 
+        Array.from(activeFilters).every(filterTag => item.dietaryTags?.includes(filterTag))
+      );
+    }
+    
+    return items;
+  }, [foodItems, coordinates, userType, activeFilters]);
   
   const pageConfig = {
     finder: {
       title: 'Available Now',
       description: coordinates
         ? `Showing feasts within ${SEARCH_RADIUS_KM}km of your location.`
-        : 'Delicious surplus food waiting for you.',
+        : 'Getting your location to find nearby feasts...',
     },
     restaurant: {
       title: 'Your Surplus Listings',
@@ -105,7 +151,6 @@ function FeastsPage() {
   }
   
   const { title, description } = pageConfig[userType as keyof typeof pageConfig];
-
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -124,16 +169,46 @@ function FeastsPage() {
             </p>
           </div>
           {userType === 'finder' && (
-            <Button onClick={getLocation} disabled={loading} size="lg">
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <MapPin className="mr-2 h-4 w-4" />
-              )}
-              {coordinates ? 'Refresh Location' : 'Find Food Near Me'}
-            </Button>
+             <div className="flex items-center gap-2">
+              <Button onClick={getLocation} disabled={loading} size="lg" variant="outline">
+                {loading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <MapPin className="mr-2 h-4 w-4" />
+                )}
+                {coordinates ? 'Refresh Location' : 'Use My Location'}
+              </Button>
+            </div>
           )}
         </div>
+
+        {userType === 'finder' && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Filter className="h-5 w-5"/> Filter by Dietary Needs</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-x-6 gap-y-4">
+              {dietaryTags.map(tag => (
+                <div key={tag.id} className="flex items-center space-x-2">
+                  <Checkbox 
+                    id={tag.id} 
+                    onCheckedChange={(checked) => handleFilterChange(tag.id, !!checked)}
+                    checked={activeFilters.has(tag.id)}
+                  />
+                  <Label htmlFor={tag.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                    {tag.label}
+                  </Label>
+                </div>
+              ))}
+               {activeFilters.size > 0 && (
+                <Button variant="ghost" size="sm" onClick={() => setActiveFilters(new Set())}>
+                  <X className="mr-2 h-4 w-4" />
+                  Clear Filters
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {error && userType === 'finder' && (
           <p className="text-center text-destructive mb-4">
@@ -141,7 +216,7 @@ function FeastsPage() {
           </p>
         )}
 
-        <FoodItemList items={filteredItems} onClaim={handleClaim} />
+        <FoodItemList items={filteredItems} onClaim={handleClaim} isFiltered={activeFilters.size > 0} />
       </main>
 
       <ClaimModal
