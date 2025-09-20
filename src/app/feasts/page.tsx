@@ -105,7 +105,7 @@ function FeastsPage() {
     });
   };
   
-  const handleFilterChange = (tag: DietaryTag, checked: boolean) => {
+  const handleFilterChange = (tag: DietaryTag) => (checked: boolean) => {
     setActiveFilters(prev => {
       const newFilters = new Set(prev);
       if (checked) {
@@ -199,7 +199,7 @@ function FeastsPage() {
                 <div key={tag.id} className="flex items-center space-x-2">
                   <Checkbox 
                     id={tag.id} 
-                    onCheckedChange={(checked) => handleFilterChange(tag.id, !!checked)}
+                    onCheckedChange={handleFilterChange(tag.id)}
                     checked={activeFilters.has(tag.id)}
                   />
                   <Label htmlFor={tag.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
